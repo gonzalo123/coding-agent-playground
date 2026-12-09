@@ -34,6 +34,7 @@ class Settings:
     sandbox_placement: tuple[str, ...] = ()  # swarm only: placement constraints of the sandboxes
     swarm_start_timeout_seconds: float = 180.0  # swarm only: includes the image pull
     allowed_hosts: tuple[str, ...] = ("playground-backend", "localhost", "127.0.0.1")
+    aws_profile: str = ""  # backend only: resolved per workspace, never passed to a sandbox
     credentials: dict[str, str] = field(default_factory=dict, repr=False)
 
 
@@ -68,5 +69,6 @@ def load_settings(env: dict[str, str] | None = None) -> Settings:
         swarm_start_timeout_seconds=swarm_timeout,
         allowed_hosts=tuple(h.strip() for h in (env.get("ALLOWED_HOSTS") or "").split(",")
                             if h.strip()) or defaults.allowed_hosts,
+        aws_profile=env.get("AWS_PROFILE") or "",
         credentials={k: env[k] for k in CREDENTIAL_VARS if env.get(k)},
     )

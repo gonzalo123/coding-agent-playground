@@ -27,7 +27,7 @@ def run(*args, check=True, env=None):
 
 
 def compose_env():
-    return {**os.environ, "FRONTEND_PORT": str(FRONTEND_PORT), "PLAYGROUND_ORIGIN": UI}
+    return {**os.environ, "FRONTEND_PORT": str(FRONTEND_PORT), "PLAYGROUND_ORIGIN": UI, "AWS_PROFILE": ""}
 
 
 def compose(*args, check=True):

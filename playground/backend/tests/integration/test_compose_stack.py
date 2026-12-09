@@ -3,6 +3,8 @@
 On networks that intercept TLS set SANDBOX_EXTRA_CA=/path/to/ca.pem: the sandbox image is then
 built first with that build secret (compose reuses the cached layers).
 Tests run in file order; the last ones destroy workspaces.
+The user's `.env` is never read or written: compose gets a temporary copy of `.env.example` through
+`--env-file` and an override of the backend `env_file`.
 """
 
 import json
@@ -27,8 +29,15 @@ API = "http://127.0.0.1:8000/api"
 LABEL = "label=com.coding-agent-playground.managed=true"
 
 
-def run(*args, check=True):
-    return subprocess.run(args, cwd=REPO, capture_output=True, text=True, check=check)
+COMPOSE = ["docker", "compose"]  # filled in by the `stack` fixture
+
+
+def run(*args, check=True, env=None):
+    return subprocess.run(args, cwd=REPO, capture_output=True, text=True, check=check, env=env)
+
+
+def compose(*args, check=True):
+    return run(*COMPOSE, *args, check=check, env={**os.environ, "AWS_PROFILE": ""})
 
 
 def call(method, url, timeout=15):
@@ -71,24 +80,23 @@ def ps(kind):
 
 
 @pytest.fixture(scope="module")
-def stack():
-    env_file = REPO / ".env"
-    backup = env_file.read_text() if env_file.exists() else None
-    env_file.write_text((REPO / ".env.example").read_text())
+def stack(tmp_path_factory):
+    tmp = tmp_path_factory.mktemp("compose")
+    (tmp / "stack.env").write_text((REPO / ".env.example").read_text())
+    (tmp / "override.yaml").write_text(
+        f"services:\n  playground-backend:\n    env_file: !override\n      - {tmp / 'stack.env'}\n")
+    COMPOSE[:] = ["docker", "compose", "--env-file", str(tmp / "stack.env"),
+                  "-f", "compose.yaml", "-f", str(tmp / "override.yaml")]
     ca = os.environ.get("SANDBOX_EXTRA_CA")
     if ca:
         run("docker", "build", "--secret", f"id=extra_ca,src={ca}", "-f", "sandbox/Dockerfile",
             "-t", "coding-agent-playground-sandbox:dev", ".")
     try:
-        run("docker", "compose", "up", "--build", "-d")
+        compose("up", "--build", "-d")
         wait_for(lambda: call("GET", f"{API}/health")[0] == 200, 60, "backend health")
         yield
     finally:
-        run("docker", "compose", "down", "-v", "--remove-orphans", check=False)
-        if backup is None:
-            env_file.unlink(missing_ok=True)
-        else:
-            env_file.write_text(backup)
+        compose("down", "-v", "--remove-orphans", check=False)
 
 
 @pytest.fixture(scope="module")
@@ -104,10 +112,10 @@ def workspaces(stack):
 
 
 def test_stack_is_up(stack):
-    names = run("docker", "compose", "ps", "-a", "--format", "{{.Service}} {{.State}} {{.ExitCode}}").stdout
+    names = compose("ps", "-a", "--format", "{{.Service}} {{.State}} {{.ExitCode}}").stdout
     assert "playground-backend running" in names and "preview-gateway running" in names
     assert "sandbox-image exited 0" in names
-    ports = run("docker", "compose", "ps", "--format", "{{.Ports}}").stdout
+    ports = compose("ps", "--format", "{{.Ports}}").stdout
     assert "0.0.0.0" not in ports and "127.0.0.1:8000->8000" in ports
 
 
@@ -196,7 +204,7 @@ def test_sandbox_cannot_reach_backend_or_other_workspaces(workspaces):
 def test_isolation_survives_gateway_restart(workspaces):
     """B1: after a restart the engine may reorder interfaces; nginx must still listen only on ingress."""
     a, b = workspaces
-    for command in (("docker", "restart", "preview-gateway"), ("docker", "compose", "restart", "preview-gateway")):
+    for command in (("docker", "restart", "preview-gateway"), (*COMPOSE, "restart", "preview-gateway")):
         run(*command)
         wait_for(lambda: call("GET", "http://127.0.0.1:8101/")[0] == 200, 60, "preview 8101 after restart")
         # nginx listens only on one address, inside the fixed ingress subnet, and not on any cap-* IP.
@@ -284,7 +292,7 @@ def test_destroy_frees_resources_and_port(workspaces):
 
 def test_restart_removes_orphans(workspaces):
     assert ps("container")
-    run("docker", "compose", "restart", "playground-backend")
+    compose("restart", "playground-backend")
     wait_for(lambda: call("GET", f"{API}/health")[0] == 200, 60, "backend health")
     assert api("GET", "/workspaces")[1] == []
     assert ps("container") == [] and ps("network") == []

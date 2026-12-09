@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Playground backend: workspace manager and API"
 requires-python = ">=3.13"
 dependencies = [
+    "botocore>=1.44.21",
     "docker>=7.1.0",
     "fastapi>=0.166.0",
     "httpx>=0.29.0",

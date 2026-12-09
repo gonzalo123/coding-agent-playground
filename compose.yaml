@@ -19,9 +19,12 @@ services:
       PREVIEW_PUBLIC_HOST: ${PREVIEW_PUBLIC_HOST:-localhost}
       SELF_CONTAINER: playground-backend
       GATEWAY_CONTAINER: preview-gateway
+      # Resolved to temporary credentials per workspace; the sandboxes never get the profile.
+      AWS_PROFILE: ${AWS_PROFILE:-}
     volumes:
       # Privileged: equivalent to root on the host. Only this service mounts it.
       - /var/run/docker.sock:/var/run/docker.sock
+      # ~/.aws is NOT mounted here; for AWS_PROFILE add compose.aws.yaml (see .env.example).
     ports:
       - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
     depends_on:

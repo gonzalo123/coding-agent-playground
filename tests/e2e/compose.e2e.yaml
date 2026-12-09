@@ -1,6 +1,10 @@
 # Override for the e2e tests: the sandbox image is built with the scripted agent on top of
 # cap-sandbox-base:e2e. Paths are relative to the root compose.yaml.
 services:
+  # Never the user's `.env`: the backend gets the template, so nothing real is read or written.
+  playground-backend:
+    env_file: !override
+      - .env.example
   sandbox-image:
     build:
       context: .

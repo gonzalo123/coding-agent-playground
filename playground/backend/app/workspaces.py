@@ -4,11 +4,12 @@ import asyncio
 import logging
 import secrets
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 
 import httpx
 
+from app.aws import AwsProfileError, resolve_profile
 from app.config import PREVIEW_PORTS, Settings
 from app.models import WorkspaceOut
 from app.sandbox import is_sandbox_running, start_sandbox, stop_sandbox, worker_url
@@ -120,13 +121,29 @@ class WorkspaceManager:
 
     async def _provision(self, ws: Workspace) -> None:
         try:
-            ws.container_id = await start_sandbox(ws, self.settings, self.docker)
+            settings = await self._settings_for_sandbox()
+            ws.container_id = await start_sandbox(ws, settings, self.docker)
+        except AwsProfileError:
+            log.error("provisioning of %s failed: AWS profile did not resolve", ws.id)
+            ws.fail("Failed to resolve AWS credentials")
+            return
         except Exception:
             log.exception("provisioning of %s failed", ws.id)
             ws.fail("Failed to start sandbox")  # detail only in the log
             return
         ws.transition("STARTING")
         ws.monitor_task = asyncio.create_task(self._monitor(ws))
+
+    async def _settings_for_sandbox(self) -> Settings:
+        """Explicit AWS keys win; otherwise AWS_PROFILE becomes temporary keys for this workspace."""
+        creds = self.settings.credentials
+        if self.settings.aws_profile and not (
+                creds.get("AWS_ACCESS_KEY_ID") and creds.get("AWS_SECRET_ACCESS_KEY")):
+            resolved = await resolve_profile(self.settings.aws_profile)
+            # No half-set explicit keys next to resolved ones; an explicit AWS_REGION wins.
+            rest = {k: v for k, v in creds.items() if not k.startswith("AWS_") or k == "AWS_REGION"}
+            return replace(self.settings, credentials={**resolved, **rest})
+        return self.settings
 
     async def destroy(self, ws: Workspace) -> None:
         # Let an in-flight provisioning finish first so no resource is created after the stop.

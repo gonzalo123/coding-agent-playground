@@ -53,6 +53,26 @@ Compose passes `.env` to the backend, and the backend passes only these variable
 the agent through its shell) can read these credentials**: use short-lived STS credentials with
 minimal privileges.
 
+**`AWS_PROFILE` (compose only).** Instead of the three keys you can set `AWS_PROFILE=<profile>` in
+`.env` and start the stack with `docker compose -f compose.yaml -f compose.aws.yaml up --build -d`
+(or `COMPOSE_FILE=compose.yaml:compose.aws.yaml` in `.env`); without `compose.aws.yaml` nothing is
+mounted. That file mounts `${AWS_CONFIG_DIR:-$HOME/.aws}` (use an absolute path) **read-only in
+`playground-backend` only**, never in a sandbox, the gateway or the frontend. When creating each
+workspace the backend resolves the profile with botocore (SSO, assume-role, `credential_process`)
+and passes the sandbox only `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN` and
+`AWS_REGION` (from the profile, unless set in `.env`); the sandbox never gets `AWS_PROFILE` or
+`~/.aws`. Explicit keys in `.env` take priority. If the profile does not resolve, the workspace
+ends in `FAILED` ("Failed to resolve AWS credentials"); the detail is only in the backend log.
+Consequences: **the backend, root-equivalent through `docker.sock`, sees your `~/.aws` (read-only)**;
+the sandbox receives temporary credentials that **the agent can read**; they expire, and workspaces
+already created keep the old ones (create a new workspace after renewing your login). Because the
+mount is read-only, botocore cannot rewrite its SSO/CLI caches (not tested with SSO): an SSO token that needs refreshing
+must be renewed on the host first (`aws sso login`). Resolution times out after 30 s (workspace `FAILED`).
+A `credential_process` that depends on binaries that are not in the backend image will not work.
+`docker inspect` / `docker service inspect` of a sandbox shows the credentials (the `Env` travels in the
+spec), also with a profile; they expire. **Swarm mode (`stack.yml`) does not support
+`AWS_PROFILE`** in this change: nothing is mounted there; use explicit keys.
+
 ## Security notes
 
 - **The Docker socket is privileged.** `playground-backend` mounts `/var/run/docker.sock`, which is
