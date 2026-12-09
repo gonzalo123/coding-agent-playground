@@ -1,0 +1,82 @@
+services:
+  # Only so that `docker compose up --build` builds the sandbox image; it exits at once.
+  sandbox-image:
+    build:
+      context: .
+      dockerfile: sandbox/Dockerfile
+    image: ${SANDBOX_IMAGE:-coding-agent-playground-sandbox:dev}
+    entrypoint: ["true"]
+    restart: "no"
+
+  playground-backend:
+    build:
+      context: .
+      dockerfile: playground/backend/Dockerfile
+    container_name: playground-backend
+    env_file: .env
+    environment:
+      SANDBOX_IMAGE: ${SANDBOX_IMAGE:-coding-agent-playground-sandbox:dev}
+      PREVIEW_PUBLIC_HOST: ${PREVIEW_PUBLIC_HOST:-localhost}
+      SELF_CONTAINER: playground-backend
+      GATEWAY_CONTAINER: preview-gateway
+    volumes:
+      # Privileged: equivalent to root on the host. Only this service mounts it.
+      - /var/run/docker.sock:/var/run/docker.sock
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+    depends_on:
+      sandbox-image:
+        condition: service_completed_successfully
+      preview-gateway:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://playground-backend:8000/api/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  playground-frontend:
+    build: playground/frontend
+    container_name: playground-frontend
+    environment:
+      PREVIEW_PUBLIC_HOST: ${PREVIEW_PUBLIC_HOST:-localhost}
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-8080}:80"
+    depends_on:
+      playground-backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+  preview-gateway:
+    image: nginx:1.28.0-alpine
+    container_name: preview-gateway
+    environment:
+      PLAYGROUND_ORIGIN: ${PLAYGROUND_ORIGIN:-http://localhost:${FRONTEND_PORT:-8080}}
+      INGRESS_SUBNET: ${INGRESS_SUBNET:-172.31.77.0/24}
+    volumes:
+      - ./playground/gateway/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./playground/gateway/15-listen-ip.sh:/docker-entrypoint.d/15-listen-ip.sh:ro
+    networks:
+      # Keep the default route on the ingress network even after a restart with cap-* attached.
+      default:
+        gw_priority: 100
+
+  # Publishes the previews on the host (127.0.0.1 only). Single network: see edge.conf.
+  preview-edge:
+    image: nginx:1.28.0-alpine
+    container_name: preview-edge
+    volumes:
+      - ./playground/gateway/edge.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - preview-gateway
+    ports:
+      - "127.0.0.1:8101-8105:8101-8105"
+    restart: unless-stopped
+
+networks:
+  # Fixed subnet: the gateway selects its listen address by it (see 15-listen-ip.sh).
+  default:
+    ipam:
+      config:
+        - subnet: ${INGRESS_SUBNET:-172.31.77.0/24}

@@ -1,0 +1,26 @@
+[project]
+name = "playground-backend"
+version = "0.1.0"
+description = "Playground backend: workspace manager and API"
+requires-python = ">=3.13"
+dependencies = [
+    "docker>=7.1.0",
+    "fastapi>=0.166.0",
+    "httpx>=0.29.0",
+    "uvicorn>=0.56.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "pytest-asyncio>=1.5.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "docker: needs Docker and RUN_DOCKER_TESTS=1",
+    "docker_swarm: needs an active Swarm manager and RUN_SWARM_TESTS=1",
+]

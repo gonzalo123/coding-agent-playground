@@ -1,0 +1,10 @@
+.git
+doc
+.ruff_cache
+**/.venv
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+**/dist
+**/.env*
+playground/frontend/node_modules

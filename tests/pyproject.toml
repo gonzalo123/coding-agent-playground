@@ -1,0 +1,16 @@
+[project]
+name = "system-tests"
+version = "0.1.0"
+description = "System tests: Playwright e2e with a deterministic test agent, and an opt-in smoke test with the real SDK"
+requires-python = ">=3.13"
+dependencies = [
+    "pytest",
+    "pytest-playwright",
+]
+
+[tool.pytest.ini_options]
+markers = [
+    "e2e: Playwright tests against the full stack with the deterministic test agent (needs Docker)",
+    "screenshots: generates docs/images/*.png with the deterministic test agent (needs Docker)",
+    "smoke_real_sdk: opt-in, uses the real Claude SDK and costs tokens (RUN_REAL_SDK_TESTS=1)",
+]

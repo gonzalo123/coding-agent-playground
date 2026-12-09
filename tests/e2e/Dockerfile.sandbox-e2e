@@ -1,0 +1,10 @@
+# Test-only image: the real sandbox image plus the scripted agent. Build from the repo root:
+# docker build -f tests/e2e/Dockerfile.sandbox-e2e --build-arg BASE_IMAGE=cap-sandbox-base:e2e .
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+
+# Owned by root and read-only for the `sandbox` user, like the worker code.
+COPY --chown=root:root --chmod=a=rX tests/e2e/fake_agent /opt/e2e/fake_agent
+COPY --chown=root:root --chmod=a=rX tests/e2e/e2e_main.py /opt/e2e/e2e_main.py
+ENV PYTHONPATH=/opt/e2e:/opt/worker
+CMD ["uvicorn", "e2e_main:create_app", "--factory", "--host", "0.0.0.0", "--port", "9000"]

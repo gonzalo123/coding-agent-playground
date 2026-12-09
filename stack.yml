@@ -1,0 +1,99 @@
+# Docker Swarm stack for the Playground (docker stack deploy -c stack.yml cap). See playground/SWARM.md.
+# The local `docker compose up` flow (compose.yaml) is unchanged and remains the main way to run it.
+version: "3.8"
+
+services:
+  playground-backend:
+    image: ${BACKEND_IMAGE:?BACKEND_IMAGE is required (see stack.env.example)}
+    environment:
+      SANDBOX_BACKEND: swarm
+      SANDBOX_IMAGE: ${SANDBOX_IMAGE:?SANDBOX_IMAGE is required (full registry/name:tag reference)}
+      PREVIEW_PUBLIC_HOST: ${PREVIEW_PUBLIC_HOST:?PREVIEW_PUBLIC_HOST is required (name or IP of the manager node)}
+      # The browser's Host header reaches the API through the frontend proxy.
+      ALLOWED_HOSTS: playground-backend,localhost,127.0.0.1,${PREVIEW_PUBLIC_HOST}
+      SANDBOX_PLACEMENT: ${SANDBOX_PLACEMENT:-}
+      SWARM_START_TIMEOUT_SECONDS: ${SWARM_START_TIMEOUT_SECONDS:-180}
+      CLAUDE_CODE_USE_BEDROCK: ${CLAUDE_CODE_USE_BEDROCK:-}
+      AWS_REGION: ${AWS_REGION:-}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    volumes:
+      # Privileged: control of the whole cluster. Only this service mounts it.
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks: [control, slot-8101, slot-8102, slot-8103, slot-8104, slot-8105]
+    ports:
+      - target: 8000
+        published: 8000
+        mode: host
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      replicas: 1
+      placement:
+        constraints: ["node.role == manager"]
+      update_config:
+        # Never two backends at once: each would remove the other's sandbox services.
+        order: stop-first
+      restart_policy:
+        condition: any
+
+  preview-gateway:
+    image: ${GATEWAY_IMAGE:?GATEWAY_IMAGE is required (pinned nginx, as in compose.yaml)}
+    environment:
+      PLAYGROUND_ORIGIN: ${PLAYGROUND_ORIGIN:?PLAYGROUND_ORIGIN is required (http://<PREVIEW_PUBLIC_HOST>:<FRONTEND_PORT>)}
+      # Listen only on the address behind the host-mode ports (docker_gwbridge), never on cap-slot-*.
+      INGRESS_SUBNET: ${GWBRIDGE_SUBNET:?GWBRIDGE_SUBNET is required (docker network inspect docker_gwbridge)}
+    configs:
+      - source: gateway_conf
+        target: /etc/nginx/templates/default.conf.template
+      - source: gateway_listen
+        target: /docker-entrypoint.d/15-listen-ip.sh
+        mode: 0555
+    networks: [slot-8101, slot-8102, slot-8103, slot-8104, slot-8105]
+    ports:
+      - {target: 8101, published: 8101, mode: host}
+      - {target: 8102, published: 8102, mode: host}
+      - {target: 8103, published: 8103, mode: host}
+      - {target: 8104, published: 8104, mode: host}
+      - {target: 8105, published: 8105, mode: host}
+    deploy:
+      replicas: 1
+      placement:
+        constraints: ["node.role == manager"]
+
+  playground-frontend:
+    image: ${FRONTEND_IMAGE:?FRONTEND_IMAGE is required (see stack.env.example)}
+    environment:
+      PREVIEW_PUBLIC_HOST: ${PREVIEW_PUBLIC_HOST:?PREVIEW_PUBLIC_HOST is required (name or IP of the manager node)}
+    networks: [control]
+    ports:
+      - target: 80
+        published: ${FRONTEND_PORT:-8080}
+        mode: host
+    deploy:
+      replicas: 1
+      placement:
+        constraints: ["node.role == manager"]
+
+configs:
+  gateway_conf:
+    file: ./playground/gateway/default.conf.template
+  gateway_listen:
+    file: ./playground/gateway/15-listen-ip.sh
+
+networks:
+  # Explicit names (no stack prefix): the manager attaches sandboxes to cap-slot-<port> by name.
+  control:
+    name: cap-control
+    driver: overlay
+  slot-8101: {name: cap-slot-8101, driver: overlay}
+  slot-8102: {name: cap-slot-8102, driver: overlay}
+  slot-8103: {name: cap-slot-8103, driver: overlay}
+  slot-8104: {name: cap-slot-8104, driver: overlay}
+  slot-8105: {name: cap-slot-8105, driver: overlay}
