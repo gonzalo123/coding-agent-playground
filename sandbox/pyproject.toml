@@ -1,0 +1,12 @@
+[project]
+name = "sandbox"
+version = "0.1.0"
+description = "Sandbox worker (SDK validation script for now)"
+requires-python = ">=3.13"
+dependencies = ["claude-agent-sdk"]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

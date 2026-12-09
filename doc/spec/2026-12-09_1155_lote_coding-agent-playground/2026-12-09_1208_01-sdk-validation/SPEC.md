@@ -1,6 +1,6 @@
 ---
 id: 2026-12-09_1208_01-sdk-validation
-status: planned
+status: done
 risk: high
 depends_on: []
 parallelizable: true
