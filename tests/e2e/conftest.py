@@ -7,7 +7,6 @@ import pytest
 from helpers import (
     API,
     PORTS,
-    REPO,
     UI,
     api,
     compose,
@@ -33,10 +32,6 @@ def stack():
     if busy := _busy_ports():
         pytest.exit(f"Ports already in use: {busy}. Stop the other service (set FRONTEND_PORT to move "
                     f"the UI) before running the e2e tests.", returncode=2)
-    env_file = REPO / ".env"
-    created_env = not env_file.exists()
-    if created_env:
-        env_file.write_text((REPO / ".env.example").read_text())
     ca = os.environ.get("SANDBOX_EXTRA_CA")  # networks that intercept TLS: build secret, as in the READMEs
     secret = ["--secret", f"id=extra_ca,src={ca}"] if ca else []
     try:
@@ -50,8 +45,6 @@ def stack():
     finally:
         compose("down", "-v", "--remove-orphans", check=False)
         leftovers = managed_resources()
-        if created_env:
-            env_file.unlink(missing_ok=True)
     assert not any(leftovers.values()), f"orphaned resources after down: {leftovers}"
 
 

@@ -1,0 +1,8 @@
+# Opt-in AWS_PROFILE support: mounts ~/.aws read-only in playground-backend only (never in a
+# sandbox, the gateway or the frontend). Use it together with the base file:
+#   docker compose -f compose.yaml -f compose.aws.yaml up --build -d
+# or set COMPOSE_FILE=compose.yaml:compose.aws.yaml in .env. AWS_CONFIG_DIR must be an absolute path.
+services:
+  playground-backend:
+    volumes:
+      - ${AWS_CONFIG_DIR:-${HOME}/.aws}:/root/.aws:ro

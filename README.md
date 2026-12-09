@@ -118,6 +118,25 @@ AWS_SESSION_TOKEN=...
 ANTHROPIC_MODEL=          # optional; a Bedrock model id or inference profile
 ```
 
+Alternatively set `AWS_PROFILE=<profile>` (and, if it is not `$HOME/.aws`, `AWS_CONFIG_DIR=/abs/path`)
+instead of the keys, compose mode only, and start the stack with the opt-in file that mounts
+it (`~/.aws` is not mounted otherwise):
+
+```sh
+docker compose -f compose.yaml -f compose.aws.yaml up --build -d   # or COMPOSE_FILE=compose.yaml:compose.aws.yaml in .env
+```
+
+The backend mounts that directory **read-only** (it is root-equivalent through `docker.sock`, so it sees your `~/.aws`), resolves the profile (SSO,
+assume-role, `credential_process`) to temporary credentials when each workspace is created, and
+gives the sandbox only `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN` and
+`AWS_REGION`: **the agent can read those temporary credentials**, but never sees the profile or
+`~/.aws`. Explicit keys take priority. The credentials expire and existing workspaces keep the old
+ones; with SSO, run `aws sso login` on the host first (the mount is read-only, so the backend
+probably cannot refresh its cache; not tested). Resolution times out after 30 s (the workspace
+fails with "Failed to resolve AWS credentials"). A `credential_process` that depends on binaries that are not in the
+backend image will not work. `docker inspect` / `docker service inspect` of a sandbox shows the
+credentials (the `Env` travels in the container/service spec), with a profile too; they expire. **Swarm mode (`stack.yml`) does not support `AWS_PROFILE`**; use keys.
+
 Do not commit `.env` (it is in `.gitignore`). The backend forwards only this allowlist to each
 sandbox: `CLAUDE_CODE_USE_BEDROCK`, `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`,
 `AWS_SESSION_TOKEN`, `ANTHROPIC_MODEL`, `ANTHROPIC_API_KEY`. **Code running in the sandbox, including the agent
