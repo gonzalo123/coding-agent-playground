@@ -103,6 +103,34 @@ class _Networks:
         return [n for n in self.d.networks_by_name.values() if _match(n.labels, filters)]
 
 
+class FakeService:
+    def __init__(self, docker, name, task_template, labels):
+        self.docker, self.name, self.task_template, self.labels = docker, name, task_template, labels
+        self.id = uuid.uuid4().hex
+        self.task_states = list(docker.initial_tasks)
+
+    def tasks(self):
+        return [{"Status": dict(t)} for t in self.task_states]
+
+    def remove(self):
+        self.docker._check("service_remove")
+        self.docker.services_by_name.pop(self.name, None)
+
+
+class _Services:
+    def __init__(self, docker):
+        self.d = docker
+
+    def get(self, name_or_id):
+        for svc in self.d.services_by_name.values():
+            if name_or_id in (svc.name, svc.id):
+                return svc
+        raise NotFound(name_or_id)
+
+    def list(self, filters=None):
+        return [s for s in self.d.services_by_name.values() if _match(s.labels, filters)]
+
+
 def _match(labels, filters):
     if not filters:
         return True
@@ -120,6 +148,18 @@ class FakeDocker:
         self.networks_by_name: dict[str, FakeNetwork] = {}
         self.containers = _Containers(self)
         self.networks = _Networks(self)
+        # Swarm: services, the task states a new service starts with, and the low-level API.
+        self.services_by_name: dict[str, FakeService] = {}
+        self.initial_tasks: list[dict] = [{"State": "running"}]
+        self.services = _Services(self)
+        self.api = SimpleNamespace(create_service=self._create_service)
+
+    def _create_service(self, task_template, name=None, labels=None, **kwargs):
+        self._check("service_create")
+        svc = FakeService(self, name, task_template, labels or {})
+        svc.create_kwargs = kwargs
+        self.services_by_name[name] = svc
+        return {"ID": svc.id}
 
     def _check(self, op):
         if self.fail_on == op:

@@ -1,6 +1,6 @@
 ---
 id: 2026-12-09_1221_06-swarm-stack
-status: planned
+status: done
 risk: high
 depends_on: [2026-12-09_1213_04-workspace-manager]
 parallelizable: true

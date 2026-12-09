@@ -88,8 +88,7 @@ async def test_cleanup_all_only_removes_labelled():
 
 
 def test_settings_errors():
-    with pytest.raises(Exception, match=r"SANDBOX_BACKEND=swarm is not implemented yet \(see the swarm spec\)"):
-        load_settings({"SANDBOX_BACKEND": "swarm"})
+    assert load_settings({"SANDBOX_BACKEND": "swarm"}).sandbox_backend == "swarm"
     with pytest.raises(Exception, match="SANDBOX_BACKEND must be"):
         load_settings({"SANDBOX_BACKEND": "k8s"})
     assert load_settings({}).sandbox_backend == "container"

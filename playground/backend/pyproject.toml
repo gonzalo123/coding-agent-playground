@@ -20,4 +20,7 @@ dev = [
 pythonpath = ["."]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
-markers = ["docker: needs Docker and RUN_DOCKER_TESTS=1"]
+markers = [
+    "docker: needs Docker and RUN_DOCKER_TESTS=1",
+    "docker_swarm: needs an active Swarm manager and RUN_SWARM_TESTS=1",
+]

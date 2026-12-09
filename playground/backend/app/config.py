@@ -31,6 +31,8 @@ class Settings:
     self_container: str = "playground-backend"
     gateway_container: str = "preview-gateway"
     startup_timeout_seconds: float = 180.0
+    sandbox_placement: tuple[str, ...] = ()  # swarm only: placement constraints of the sandboxes
+    swarm_start_timeout_seconds: float = 180.0  # swarm only: includes the image pull
     allowed_hosts: tuple[str, ...] = ("playground-backend", "localhost", "127.0.0.1")
     credentials: dict[str, str] = field(default_factory=dict, repr=False)
 
@@ -38,14 +40,21 @@ class Settings:
 def load_settings(env: dict[str, str] | None = None) -> Settings:
     env = dict(os.environ) if env is None else env
     backend = env.get("SANDBOX_BACKEND") or "container"
-    if backend == "swarm":
-        raise ConfigError("SANDBOX_BACKEND=swarm is not implemented yet (see the swarm spec)")
-    if backend != "container":
+    if backend not in ("container", "swarm"):
         raise ConfigError(f"SANDBOX_BACKEND must be 'container' or 'swarm', got {backend!r}")
     try:
         timeout = float(env.get("STARTUP_TIMEOUT_SECONDS") or 180)
     except ValueError as e:
         raise ConfigError("STARTUP_TIMEOUT_SECONDS must be a number") from e
+    try:
+        swarm_timeout = float(env.get("SWARM_START_TIMEOUT_SECONDS") or 180)
+    except ValueError as e:
+        raise ConfigError("SWARM_START_TIMEOUT_SECONDS must be a number") from e
+    placement = tuple(c.strip() for c in (env.get("SANDBOX_PLACEMENT") or "").split(",")
+                      if c.strip())
+    for constraint in placement:
+        if "==" not in constraint and "!=" not in constraint:
+            raise ConfigError(f"SANDBOX_PLACEMENT constraint {constraint!r} needs '==' or '!='")
     defaults = Settings()
     return Settings(
         sandbox_backend=backend,
@@ -55,6 +64,8 @@ def load_settings(env: dict[str, str] | None = None) -> Settings:
         self_container=env.get("SELF_CONTAINER") or defaults.self_container,
         gateway_container=env.get("GATEWAY_CONTAINER") or defaults.gateway_container,
         startup_timeout_seconds=timeout,
+        sandbox_placement=placement,
+        swarm_start_timeout_seconds=swarm_timeout,
         allowed_hosts=tuple(h.strip() for h in (env.get("ALLOWED_HOSTS") or "").split(",")
                             if h.strip()) or defaults.allowed_hosts,
         credentials={k: env[k] for k in CREDENTIAL_VARS if env.get(k)},

@@ -2,7 +2,7 @@
 
 FastAPI backend that creates one sandbox container per workspace (Docker Engine API), proxies
 the sandbox worker API under `/api` (including the SSE relay) and publishes each preview through
-an nginx gateway on ports 8101-8105. A React UI (`playground/frontend`) is served by nginx. No Swarm mode (`SANDBOX_BACKEND=container` only).
+an nginx gateway on ports 8101-8105. A React UI (`playground/frontend`) is served by nginx. Docker Swarm deployment: see [SWARM.md](SWARM.md).
 
 > **WARNING (known, accepted PoC limitation).** There is NO isolation from the host and NO
 > authentication on the API. A sandbox reaches the host-published ports (`host.docker.internal:8000`

@@ -8,11 +8,10 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 
 import httpx
-from docker.errors import NotFound
 
 from app.config import PREVIEW_PORTS, Settings
 from app.models import WorkspaceOut
-from app.sandbox import sandbox_name, start_sandbox, stop_sandbox, worker_url
+from app.sandbox import is_sandbox_running, start_sandbox, stop_sandbox, worker_url
 
 log = logging.getLogger(__name__)
 
@@ -152,14 +151,8 @@ class WorkspaceManager:
                     task.cancel()
 
     async def _container_running(self, ws: Workspace) -> bool:
-        def check() -> bool:
-            c = self.docker.containers.get(sandbox_name(ws.preview_port))
-            c.reload()
-            return c.status == "running"
         try:
-            return await asyncio.to_thread(check)
-        except NotFound:
-            return False
+            return await is_sandbox_running(ws, self.settings, self.docker)
         except Exception:  # noqa: BLE001 - Docker hiccup: assume alive and retry
             return True
 
