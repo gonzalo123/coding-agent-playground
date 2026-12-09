@@ -1,6 +1,6 @@
 ---
 id: 2026-12-09_1218_05-playground-ui
-status: planned
+status: done
 risk: medium
 depends_on: [2026-12-09_1213_04-workspace-manager]
 parallelizable: true

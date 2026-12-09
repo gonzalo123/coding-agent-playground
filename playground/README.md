@@ -2,7 +2,7 @@
 
 FastAPI backend that creates one sandbox container per workspace (Docker Engine API), proxies
 the sandbox worker API under `/api` (including the SSE relay) and publishes each preview through
-an nginx gateway on ports 8101-8105. No UI yet and no Swarm mode (`SANDBOX_BACKEND=container` only).
+an nginx gateway on ports 8101-8105. A React UI (`playground/frontend`) is served by nginx. No Swarm mode (`SANDBOX_BACKEND=container` only).
 
 > **WARNING (known, accepted PoC limitation).** There is NO isolation from the host and NO
 > authentication on the API. A sandbox reaches the host-published ports (`host.docker.internal:8000`
@@ -28,6 +28,21 @@ Networks that intercept TLS: build the sandbox image once with the CA as a build
 Tests: `uv sync --frozen --all-packages && cd playground/backend && uv run pytest` (no Docker);
 `RUN_DOCKER_TESTS=1 uv run pytest -m docker` runs the real stack (it overwrites and then restores
 the root `.env`; set `SANDBOX_EXTRA_CA` as above if needed).
+
+## Frontend
+
+React + TypeScript + Tailwind (pnpm) in `playground/frontend`, served by the `playground-frontend`
+container (nginx), which also proxies `/api` to the backend (SSE without buffering). After
+`docker compose up --build -d` open **`http://localhost:8080`** (`FRONTEND_PORT`). Use `localhost`,
+not `127.0.0.1`: the preview gateway only allows `PLAYGROUND_ORIGIN` (default
+`http://localhost:<FRONTEND_PORT>`) in `frame-ancestors`. If you change `FRONTEND_PORT`, also set
+`PLAYGROUND_ORIGIN` in `.env`. Behind TLS interception, build the image once with
+`docker build --secret id=extra_ca,src=ca.pem -t codingagentplayground-playground-frontend playground/frontend`.
+
+Development: `cd playground/frontend && pnpm install && pnpm dev` (Vite on 5173, `/api` proxied to
+`127.0.0.1:8000`). For the preview iframe to work, set `PLAYGROUND_ORIGIN=http://localhost:5173` in
+`.env` and recreate `preview-gateway` (`docker compose up -d preview-gateway`), then open
+`http://localhost:5173`. Tests: `pnpm test`; build and typecheck: `pnpm build`.
 
 ## Credentials
 

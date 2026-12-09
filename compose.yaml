@@ -36,11 +36,23 @@ services:
       retries: 5
     restart: unless-stopped
 
+  playground-frontend:
+    build: playground/frontend
+    container_name: playground-frontend
+    environment:
+      PREVIEW_PUBLIC_HOST: ${PREVIEW_PUBLIC_HOST:-localhost}
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-8080}:80"
+    depends_on:
+      playground-backend:
+        condition: service_healthy
+    restart: unless-stopped
+
   preview-gateway:
     image: nginx:1.28.0-alpine
     container_name: preview-gateway
     environment:
-      PLAYGROUND_ORIGIN: ${PLAYGROUND_ORIGIN:-http://localhost:8080}
+      PLAYGROUND_ORIGIN: ${PLAYGROUND_ORIGIN:-http://localhost:${FRONTEND_PORT:-8080}}
       INGRESS_SUBNET: ${INGRESS_SUBNET:-172.31.77.0/24}
     volumes:
       - ./playground/gateway/default.conf.template:/etc/nginx/templates/default.conf.template:ro
