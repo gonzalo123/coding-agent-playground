@@ -15,6 +15,13 @@ server {
         proxy_read_timeout 3600s;
     }
 
+    # index.html must always be revalidated: it names the hashed assets, which change on every build.
+    # `expires -1` sends Cache-Control: no-cache without an add_header, which would drop the
+    # security headers set at server level.
+    location = /index.html {
+        expires -1;
+    }
+
     location / {
         try_files $uri /index.html;
     }
