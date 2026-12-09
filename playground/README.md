@@ -44,6 +44,11 @@ Development: `cd playground/frontend && pnpm install && pnpm dev` (Vite on 5173,
 `.env` and recreate `preview-gateway` (`docker compose up -d preview-gateway`), then open
 `http://localhost:5173`. Tests: `pnpm test`; build and typecheck: `pnpm build`.
 
+Agent chat messages are rendered as safe Markdown (`react-markdown` + GFM; no raw HTML, no images, only
+http/https/mailto links; blocked links are shown as plain text and valid ones show their destination in
+the `title`). This deliberately departs from spec 05, which kept agent text as plain
+text; user messages, tool output, diff and logs remain plain text.
+
 ## Credentials
 
 Compose passes `.env` to the backend, and the backend passes only these variables to each sandbox
