@@ -6,5 +6,6 @@ node_modules/
 dist/
 *.tsbuildinfo
 stack.env
+.playwright-mcp/
 tests/test-results/
 tests/playwright-report/
