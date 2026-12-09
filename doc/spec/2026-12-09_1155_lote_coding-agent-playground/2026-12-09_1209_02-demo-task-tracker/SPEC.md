@@ -1,6 +1,6 @@
 ---
 id: 2026-12-09_1209_02-demo-task-tracker
-status: planned
+status: done
 risk: low
 depends_on: []
 parallelizable: true
