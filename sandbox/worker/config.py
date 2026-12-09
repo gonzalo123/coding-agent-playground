@@ -13,6 +13,7 @@ CREDENTIAL_VARS = (
     "AWS_SESSION_TOKEN",
     "ANTHROPIC_MODEL",
     "ANTHROPIC_API_KEY",
+    "WORKER_TOKEN",
 )
 
 
@@ -34,6 +35,7 @@ class Config:
     preview_allowed_hosts: str
     preview_public_port: str
     secrets: tuple[str, ...]
+    worker_token: str = ""
 
 
 def load_config(env: dict[str, str] | None = None) -> Config:
@@ -61,6 +63,7 @@ def load_config(env: dict[str, str] | None = None) -> Config:
         preview_allowed_hosts=env.get("PREVIEW_ALLOWED_HOSTS", ""),
         preview_public_port=env.get("PREVIEW_PUBLIC_PORT", ""),
         secrets=tuple(v for k in CREDENTIAL_VARS if len(v := env.get(k, "")) >= 8),
+        worker_token=env.get("WORKER_TOKEN", ""),
     )
 
 

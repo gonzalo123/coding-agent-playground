@@ -9,3 +9,4 @@ front
 **/.pytest_cache
 **/dist
 **/.env*
+playground/frontend/node_modules

@@ -2,12 +2,13 @@
 
 import asyncio
 import contextlib
+import hmac
 from collections.abc import Callable
 from contextlib import asynccontextmanager
 from typing import Annotated, Any, Literal
 
-from fastapi import FastAPI, Header, HTTPException, Query
-from fastapi.responses import StreamingResponse
+from fastapi import FastAPI, Header, HTTPException, Query, Request
+from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, StringConstraints
 
 from worker.agent import (
@@ -20,7 +21,7 @@ from worker.agent import (
     NotReady,
     WorkerState,
 )
-from worker.config import load_config, redact
+from worker.config import ConfigError, load_config, redact
 from worker.events import EventBuffer, format_sse
 from worker.git_diff import compute_diff, init_repo
 from worker.questions import InvalidAnswer, QuestionClosed, UnknownQuestion
@@ -66,6 +67,8 @@ async def initialize(app: FastAPI) -> None:
 
 def create_app(client_factory: Callable[[Any], Any] | None = None) -> FastAPI:
     cfg = load_config()
+    if not cfg.worker_token:
+        raise ConfigError("WORKER_TOKEN is required")
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -81,6 +84,18 @@ def create_app(client_factory: Callable[[Any], Any] | None = None) -> FastAPI:
     app = FastAPI(lifespan=lifespan)
     worker = WorkerState(workspace_id=cfg.workspace_id, state=STARTING)
     events = EventBuffer(cfg.workspace_id, cfg.event_buffer_size, cfg.secrets)
+
+    @app.middleware("http")
+    async def require_token(request: Request, call_next):
+        # Shared token set by the manager; /health stays open for the image HEALTHCHECK.
+        # Compared as bytes: compare_digest raises TypeError on non-ASCII str.
+        if request.url.path != "/health":
+            expected = f"Bearer {cfg.worker_token}".encode()
+            given = request.headers.get("authorization", "").encode("latin-1")
+            if not hmac.compare_digest(given, expected):
+                return JSONResponse({"detail": "Unauthorized"}, status_code=401)
+        return await call_next(request)
+
     app.state.cfg = cfg
     app.state.worker = worker
     app.state.events = events

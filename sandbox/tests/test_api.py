@@ -1,5 +1,6 @@
 import asyncio
 import json
+import os
 import socket
 import subprocess
 
@@ -54,7 +55,9 @@ class Server:
         self.port = port
         self.server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port,
                                                     log_level="warning"))
-        self.http = httpx.AsyncClient(base_url=f"http://127.0.0.1:{port}", timeout=10)
+        token = os.environ.get("WORKER_TOKEN")
+        self.http = httpx.AsyncClient(base_url=f"http://127.0.0.1:{port}", timeout=10,
+                                      headers={"Authorization": f"Bearer {token}"} if token else {})
         self.clients: list[FakeClient] = []
 
     @property
@@ -94,6 +97,7 @@ async def make_server(tmp_path, monkeypatch):
     async def make(**env):
         app_dir = make_app_dir(tmp_path)
         monkeypatch.setenv("WORKSPACE_ID", "ws-test")
+        monkeypatch.setenv("WORKER_TOKEN", "test-worker-token")
         monkeypatch.setenv("APP_DIR", str(app_dir))
         monkeypatch.setenv("BASE_COMMIT_FILE", str(tmp_path / "base_commit"))
         for k, v in env.items():
@@ -314,3 +318,34 @@ def test_no_forbidden_constructs():
     import pathlib
     src = "\n".join(p.read_text() for p in pathlib.Path("worker").glob("*.py"))
     assert "bypassPermissions" not in src and "tests.fakes" not in src
+
+
+async def test_worker_token_is_enforced_when_configured(make_server):
+    srv = await make_server(WORKER_TOKEN="shared-token-123")
+    assert srv.http.headers["Authorization"] == "Bearer shared-token-123"
+    async with httpx.AsyncClient(base_url=str(srv.http.base_url)) as anon:
+        assert (await anon.get("/health")).status_code == 200
+        assert (await anon.get("/state")).status_code == 401
+        assert (await anon.get("/state", headers={"Authorization": "Bearer nope"})).status_code == 401
+    assert (await srv.http.get("/state")).status_code == 200
+
+
+async def test_non_ascii_authorization_is_401_not_500(make_server):
+    srv = await make_server()
+    async with httpx.AsyncClient(base_url=str(srv.http.base_url)) as anon:
+        r = await anon.get("/state", headers={"Authorization": "Bearer caf\xe9".encode("latin-1")})
+    assert r.status_code == 401
+
+
+def test_worker_token_is_required(monkeypatch):
+    monkeypatch.setenv("WORKSPACE_ID", "ws-test")
+    monkeypatch.delenv("WORKER_TOKEN", raising=False)
+    from worker.config import ConfigError
+    with pytest.raises(ConfigError, match="WORKER_TOKEN"):
+        create_app()
+
+
+def test_worker_token_is_redacted():
+    from worker.config import load_config, redact
+    cfg = load_config({"WORKSPACE_ID": "w", "WORKER_TOKEN": "tok-abcdefgh-1234"})
+    assert redact("x tok-abcdefgh-1234 y", cfg.secrets) == "x *** y"

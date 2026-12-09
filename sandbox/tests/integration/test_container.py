@@ -30,7 +30,8 @@ def docker(*args, check=True):
 
 
 def get(url):
-    with urllib.request.urlopen(url, timeout=5) as r:
+    req = urllib.request.Request(url, headers={"Authorization": "Bearer test-token"})
+    with urllib.request.urlopen(req, timeout=5) as r:
         return r.status, r.read().decode()
 
 
@@ -42,7 +43,7 @@ def host_port(name, container_port):
 class Container:
     def __init__(self):
         self.name = f"sbx-test-{uuid.uuid4().hex[:8]}"
-        docker("run", "-d", "--name", self.name, *LIMITS, "-e", "WORKSPACE_ID=ws-test",
+        docker("run", "-d", "--name", self.name, *LIMITS, "-e", "WORKSPACE_ID=ws-test", "-e", "WORKER_TOKEN=test-token",
                "-p", "127.0.0.1::9000", "-p", "127.0.0.1::5173", IMAGE)
         self.api = f"http://127.0.0.1:{host_port(self.name, 9000)}"
         self.preview = f"http://127.0.0.1:{host_port(self.name, 5173)}"

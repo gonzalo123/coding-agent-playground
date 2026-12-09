@@ -12,7 +12,7 @@ docker build -f sandbox/Dockerfile -t sandbox:dev .        # from the repo root
 docker build --secret id=extra_ca,src=ca.pem -f sandbox/Dockerfile -t sandbox:dev .
 
 docker run --rm -d --name sbx --cap-drop ALL --security-opt no-new-privileges \
-  --memory 2g --cpus 2 --pids-limit 512 -e WORKSPACE_ID=ws-1 \
+  --memory 2g --cpus 2 --pids-limit 512 -e WORKSPACE_ID=ws-1 -e WORKER_TOKEN=change-me \
   -p 127.0.0.1:9000:9000 -p 127.0.0.1:5173:5173 sandbox:dev
 ```
 
@@ -25,6 +25,7 @@ build secret above if needed).
 | Variable | Default | Notes |
 |---|---|---|
 | `WORKSPACE_ID` | required | worker exits with an error if missing |
+| `WORKER_TOKEN` | required | bearer token for every endpoint except `/health`; redacted from events and logs |
 | `WORKER_PORT` | 9000 | informational; the image `CMD` uses 9000 |
 | `APP_DIR` | `/workspace/app` | |
 | `BASE_COMMIT_FILE` | `/workspace/.base_commit` | SHA of the initial commit, outside the repo |

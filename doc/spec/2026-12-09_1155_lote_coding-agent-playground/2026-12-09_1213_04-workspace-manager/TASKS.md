@@ -3,7 +3,7 @@
 ## T1: Eliminar `back/` y `front/` y crear el esqueleto del proyecto
 
 id: T1
-status: planned
+status: done
 depends_on: []
 files: [back/, front/, pyproject.toml, uv.lock, playground/backend/pyproject.toml, playground/backend/app/__init__.py, .gitignore]
 
@@ -14,7 +14,7 @@ Comprobar con los comandos de "Migración y rollback" que `back/` y `front/` no 
 ## T2: Configuración y modelos
 
 id: T2
-status: planned
+status: done
 depends_on: [T1]
 files: [playground/backend/app/config.py, playground/backend/app/models.py]
 
@@ -25,7 +25,7 @@ Implementar `load_settings()` (variables y errores de `SANDBOX_BACKEND` de "Conf
 ## T3: Aprovisionamiento Docker
 
 id: T3
-status: planned
+status: done
 depends_on: [T2]
 files: [playground/backend/app/sandbox.py, playground/backend/tests/fakes.py, playground/backend/tests/test_sandbox.py]
 
@@ -36,7 +36,7 @@ Implementar `start_sandbox`, `stop_sandbox` y `cleanup_all` según "Aprovisionam
 ## T4: Registro de workspaces, puertos, transiciones y monitor
 
 id: T4
-status: planned
+status: done
 depends_on: [T3]
 files: [playground/backend/app/workspaces.py, playground/backend/tests/test_workspaces.py, playground/backend/tests/test_monitor.py]
 
@@ -47,7 +47,7 @@ Implementar el registro en memoria, la asignación de puertos con `asyncio.Lock`
 ## T5: Relay HTTP y SSE
 
 id: T5
-status: planned
+status: done
 depends_on: [T4]
 files: [playground/backend/app/relay.py, playground/backend/tests/test_relay.py]
 
@@ -58,7 +58,7 @@ Implementar el reenvío de las llamadas al worker (timeouts de 10 s y 60 s para 
 ## T6: Rutas de la API y ciclo de vida de la aplicación
 
 id: T6
-status: planned
+status: done
 depends_on: [T5]
 files: [playground/backend/app/main.py, playground/backend/tests/test_api.py]
 
@@ -69,7 +69,7 @@ Implementar `create_app(settings=None, docker_client=None, http_client=None)` co
 ## T7: Gateway nginx
 
 id: T7
-status: planned
+status: done
 depends_on: [T1]
 files: [playground/gateway/default.conf.template]
 
@@ -80,7 +80,7 @@ Escribir la plantilla de nginx de la spec. Verificar la sintaxis con `docker run
 ## T8: Imagen del backend, compose y entorno
 
 id: T8
-status: planned
+status: done
 depends_on: [T6, T7]
 files: [playground/backend/Dockerfile, compose.yaml, .env.example, .dockerignore]
 
@@ -91,7 +91,7 @@ Escribir el `Dockerfile` del backend, `compose.yaml` con los tres servicios, `.e
 ## T9: Tests de integración con Docker real
 
 id: T9
-status: planned
+status: done
 depends_on: [T8]
 files: [playground/backend/tests/integration/test_compose_stack.py]
 
@@ -102,7 +102,7 @@ Escribir y ejecutar los tests `docker` de "Plan de pruebas": `cd playground/back
 ## T10: Documentación y verificación final
 
 id: T10
-status: planned
+status: done
 depends_on: [T9]
 files: [playground/README.md]
 
