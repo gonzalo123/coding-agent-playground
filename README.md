@@ -10,7 +10,7 @@ Here’s the prompt I used for the demo.
 
 > Add a “Show completed” checkbox to the task tracker. Before editing, use AskUserQuestion to ask whether completed tasks should be visible or hidden by default. Keep the two counters as totals. Make the change in React and run the frontend build.
 
-[Watch the demo from the first prompt to the Git diff (MP4)](docs/video/coding-agent-demo.mp4)
+https://github.com/user-attachments/assets/a68ce202-a289-47c4-8414-0a901342bed1
 
 ![The playground waiting for an answer about the checkbox default. The original task tracker still shows two pending tasks and one completed task.](docs/images/filter-question.png)
 
