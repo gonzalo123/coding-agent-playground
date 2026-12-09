@@ -12,7 +12,7 @@ parallelizable: false
 
 Construir la imagen Docker del sandbox y el worker FastAPI que corre dentro de ella. El worker mantiene viva una sesión `ClaudeSDKClient` sobre una copia de la aplicación Task Tracker, expone una API interna (prompts, eventos SSE, preguntas de `AskUserQuestion`, cancelación, diff, logs), arranca y termina los servicios de la aplicación y calcula el diff Git contra el commit base. Se valida con `curl` o un cliente Python, sin Playground ni UI.
 
-Fuente de requisitos: `doc/spec/init.md` §5.2, §9, §10, §11 (lado worker), §15, §17 (lado imagen), §18, §21 (unit tests del worker) y §24 (fases 2 y 3).
+Fuente de requisitos: `docs/spec/init.md` §5.2, §9, §10, §11 (lado worker), §15, §17 (lado imagen), §18, §21 (unit tests del worker) y §24 (fases 2 y 3).
 
 ## Contexto
 
@@ -38,7 +38,7 @@ Fuente de requisitos: `doc/spec/init.md` §5.2, §9, §10, §11 (lado worker), �
 - Persistencia de eventos o sesiones, reanudación tras destruir el contenedor.
 - Herramientas MCP propias, herramientas de lectura/escritura propias, agent loop propio.
 - Restringir la red del sandbox: no se implementa y no se afirma que esté restringida.
-- Modificar `examples/task-tracker/` (se copia tal cual) ni `doc/spec/init.md`.
+- Modificar `examples/task-tracker/` (se copia tal cual) ni `docs/spec/init.md`.
 - El smoke test contra el proveedor real automatizado (spec 07); aquí solo hay validación manual con `curl`.
 
 ## Requisitos
@@ -167,7 +167,7 @@ Alternativas descartadas: (a) cola `asyncio.Queue` por conexión SSE, porque pie
 - `sandbox/worker/{__init__,config,events,questions,git_diff,services,agent,prompts,main}.py`: worker.
 - `sandbox/tests/{fakes,test_events,test_questions,test_git_diff,test_workspace_config,test_services,test_api}.py`: unit y API.
 - `sandbox/tests/integration/test_container.py`: marcado `docker`.
-- `sandbox/Dockerfile`, `.dockerignore` (raíz): imagen y exclusiones (`.git`, `.venv`, `node_modules`, `doc`, `back`, `front`).
+- `sandbox/Dockerfile`, `.dockerignore` (raíz): imagen y exclusiones (`.git`, `.venv`, `node_modules`, `docs`, `back`, `front`).
 - `sandbox/README.md`: documentación del worker.
 - `sandbox/sdk_validation/`: no se toca (solo se lee FINDINGS.md).
 

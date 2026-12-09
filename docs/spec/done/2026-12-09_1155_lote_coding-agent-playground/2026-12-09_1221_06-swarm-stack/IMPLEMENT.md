@@ -1,15 +1,15 @@
-# Instrucciones de implementación — Aplicación de demostración Task Tracker
+# Instrucciones de implementación — Despliegue en Docker Swarm: modo `swarm` del gestor y `stack.yml`
 
 ## Recomendación de sesión
 
 Abrir una nueva sesión de Claude Code.
 
-Motivo: la spec es de bajo riesgo y acotada, pero forma parte de un lote que se implementa con `/implement-lote` (un subagente por spec), y una sesión limpia evita arrastrar el contexto de la planificación.
+Motivo: riesgo alto (despliegue, socket Docker en un nodo manager, aislamiento), `TASKS.md` y hallazgos que dependen de la versión de Docker instalada. Necesita un daemon Docker con Swarm activo (un nodo basta) y la spec 04 implementada; si se implementó también la 05, el stack incluye su frontend. Empezar por T1: no escribir código hasta tener la tabla "Verified capabilities".
 
 ## Prompt sugerido
 
 ```text
-Implementa la spec ubicada en doc/spec/2026-12-09_1155_lote_coding-agent-playground/2026-12-09_1209_02-demo-task-tracker/SPEC.md.
+Implementa la spec ubicada en docs/spec/2026-12-09_1155_lote_coding-agent-playground/2026-12-09_1221_06-swarm-stack/SPEC.md.
 
 Lee SPEC.md completo antes de modificar código. Si existe TASKS.md en la
 misma carpeta, sigue el orden de dependencias indicado ahí.

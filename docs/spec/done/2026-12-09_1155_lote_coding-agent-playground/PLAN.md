@@ -26,7 +26,7 @@ Objetivo: construir un PoC de entorno de desarrollo agéntico con Claude Agent S
 
 ## Cómo implementar
 
-Ejecutar `/implement-lote doc/spec/2026-12-09_1155_lote_coding-agent-playground`: un subagente por spec, en el orden
+Ejecutar `/implement-lote docs/spec/2026-12-09_1155_lote_coding-agent-playground`: un subagente por spec, en el orden
 de arriba, una de cada vez en el mismo checkout, verificando el resultado antes
 de pasar a la siguiente (no en paralelo ni en worktrees separados). Al
 terminar, `spec-done`.

@@ -12,7 +12,7 @@ parallelizable: true
 
 Permitir desplegar el Playground en un cluster Docker Swarm, además del `docker compose up` local. Se añade el modo `SANDBOX_BACKEND=swarm` del gestor (cada sandbox es un service de Swarm de una réplica, en una red overlay propia) y un `stack.yml` para `docker stack deploy` con backend, gateway de preview y, si existe, frontend. Se documenta con precisión qué controles de aislamiento admite Swarm y cuáles no, sin afirmar nada que no se haya comprobado.
 
-Fuente de requisitos: la petición de despliegue en Swarm del usuario, más `doc/spec/init.md` §6 (solo el gestor accede al daemon), §13 (preview), §17 (aislamiento; no afirmar lo no comprobado), §18 y §20 (limpieza).
+Fuente de requisitos: la petición de despliegue en Swarm del usuario, más `docs/spec/init.md` §6 (solo el gestor accede al daemon), §13 (preview), §17 (aislamiento; no afirmar lo no comprobado), §18 y §20 (limpieza).
 
 ## Contexto
 
@@ -36,7 +36,7 @@ Fuente de requisitos: la petición de despliegue en Swarm del usuario, más `doc
 - Docker secrets/configs para las credenciales (se documenta como evolución); registry propio; imágenes en registries privados con autenticación (limitación documentada, ver abajo); autoscaling; más de una réplica del backend (el estado es en memoria).
 - Cambiar el comportamiento del modo `container` ni `compose.yaml`.
 - Un `Makefile` o scripts: los comandos van en `playground/SWARM.md`.
-- Modificar `sandbox/`, `examples/` ni `doc/spec/init.md`.
+- Modificar `sandbox/`, `examples/` ni `docs/spec/init.md`.
 
 ## Requisitos
 

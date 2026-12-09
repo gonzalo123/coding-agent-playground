@@ -12,7 +12,7 @@ parallelizable: true
 
 Validar con un script ejecutable desde terminal, y antes de construir nada encima, los mecanismos del Claude Agent SDK para Python de los que depende todo el PoC: sesión multi-turn con `ClaudeSDKClient`, interceptación de `AskUserQuestion` mediante `can_use_tool`, entrega de la respuesta con un `asyncio.Future` y cancelación. El resultado es un script y un `FINDINGS.md` con los hechos comprobados (versiones, formatos reales, límites), que la spec 03 (`sandbox-worker`) usa como fuente en lugar de memoria o ejemplos antiguos.
 
-Fuente de requisitos: `doc/spec/init.md` §4, §9, §10 y §24 (Phase 1).
+Fuente de requisitos: `docs/spec/init.md` §4, §9, §10 y §24 (Phase 1).
 
 ## Contexto
 
@@ -44,7 +44,7 @@ Fuente de requisitos: `doc/spec/init.md` §4, §9, §10 y §24 (Phase 1).
 - FastAPI, SSE, workspaces, Docker, el gestor, la UI y la demo Task Tracker (specs 02-07).
 - Un agent loop propio, un adaptador falso del SDK en el script, o herramientas propias para leer o escribir ficheros.
 - Código reutilizable como librería: el script es de validación. La spec 03 reimplementa lo necesario con lo aprendido, no importa este script.
-- Tocar `back/`, `front/` o `doc/spec/init.md`.
+- Tocar `back/`, `front/` o `docs/spec/init.md`.
 - Acceder a atributos privados del SDK (prefijo `_`) o a su CLI interna.
 
 ## Requisitos

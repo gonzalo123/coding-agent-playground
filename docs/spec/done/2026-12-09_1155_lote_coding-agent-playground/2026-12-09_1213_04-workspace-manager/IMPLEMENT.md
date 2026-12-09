@@ -1,15 +1,15 @@
-# Instrucciones de implementación — Validación del Claude Agent SDK desde terminal
+# Instrucciones de implementación — Workspace Manager, API del Playground, gateway de preview y compose
 
 ## Recomendación de sesión
 
 Abrir una nueva sesión de Claude Code.
 
-Motivo: riesgo alto, depende de documentación externa que hay que consultar con contexto limpio y de ejecuciones reales contra el proveedor de inferencia. Si la sesión no tiene credenciales de Bedrock o `ANTHROPIC_API_KEY`, la spec igualmente se completa dejando el script listo y FINDINGS.md marcado como no ejecutado.
+Motivo: spec de riesgo alto con `TASKS.md`, que afecta a despliegue y aislamiento (acceso al socket Docker, redes, límites de contenedores) y elimina directorios. Requiere Docker en la máquina para los criterios 3-14. Antes de empezar, comprobar que la spec 03 está implementada (`sandbox:dev` se construye) y que existe el workspace uv de la raíz (spec 01) al que se añade el miembro `playground/backend`.
 
 ## Prompt sugerido
 
 ```text
-Implementa la spec ubicada en doc/spec/2026-12-09_1155_lote_coding-agent-playground/2026-12-09_1208_01-sdk-validation/SPEC.md.
+Implementa la spec ubicada en docs/spec/2026-12-09_1155_lote_coding-agent-playground/2026-12-09_1213_04-workspace-manager/SPEC.md.
 
 Lee SPEC.md completo antes de modificar código. Si existe TASKS.md en la
 misma carpeta, sigue el orden de dependencias indicado ahí.

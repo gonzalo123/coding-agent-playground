@@ -1,15 +1,15 @@
-# Instrucciones de implementación — Despliegue en Docker Swarm: modo `swarm` del gestor y `stack.yml`
+# Instrucciones de implementación — Interfaz del Playground (React + Tailwind)
 
 ## Recomendación de sesión
 
 Abrir una nueva sesión de Claude Code.
 
-Motivo: riesgo alto (despliegue, socket Docker en un nodo manager, aislamiento), `TASKS.md` y hallazgos que dependen de la versión de Docker instalada. Necesita un daemon Docker con Swarm activo (un nodo basta) y la spec 04 implementada; si se implementó también la 05, el stack incluye su frontend. Empezar por T1: no escribir código hasta tener la tabla "Verified capabilities".
+Motivo: spec con `TASKS.md`, varias piezas (hooks, reducer, componentes, nginx, compose) y verificación en navegador contra el stack de la spec 04. Requiere Docker y la spec 04 implementada. Si se implementa también la spec 06, hacerlo después y conservar los cambios compartidos en `compose.yaml`, `.env.example` y `playground/README.md`.
 
 ## Prompt sugerido
 
 ```text
-Implementa la spec ubicada en doc/spec/2026-12-09_1155_lote_coding-agent-playground/2026-12-09_1221_06-swarm-stack/SPEC.md.
+Implementa la spec ubicada en docs/spec/2026-12-09_1155_lote_coding-agent-playground/2026-12-09_1218_05-playground-ui/SPEC.md.
 
 Lee SPEC.md completo antes de modificar código. Si existe TASKS.md en la
 misma carpeta, sigue el orden de dependencias indicado ahí.

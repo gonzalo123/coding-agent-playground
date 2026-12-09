@@ -12,7 +12,7 @@ parallelizable: true
 
 Construir el frontend del Playground: una pantalla con chat interactivo con el agente (incluidos los formularios dinámicos de `AskUserQuestion`), y un panel con las pestañas Preview (iframe), Git Diff y Logs. Se sirve desde un contenedor nginx añadido a `compose.yaml`, que también proxifica `/api` al backend con soporte de SSE.
 
-Fuente de requisitos: `doc/spec/init.md` §10 (formularios), §11 (eventos hacia el navegador), §13 (iframe), §14 (interfaz), §15 (diff) y §24 (fase 5).
+Fuente de requisitos: `docs/spec/init.md` §10 (formularios), §11 (eventos hacia el navegador), §13 (iframe), §14 (interfaz), §15 (diff) y §24 (fase 5).
 
 ## Contexto
 

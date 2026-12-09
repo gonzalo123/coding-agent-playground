@@ -12,7 +12,7 @@ parallelizable: false
 
 Cerrar el PoC: añadir las pruebas de sistema (Playwright con un agente de prueba determinista y un smoke test opcional con Claude real), generar capturas reales, escribir el README y la licencia, ejecutar la validación global (todas las suites, prueba desde cero, ausencia de secretos y de recursos huérfanos), limpiar código muerto y dependencias sin usar, y producir el informe de entrega con resultados reales. No añade funcionalidad al producto.
 
-Fuente de requisitos: `doc/spec/init.md` §21, §22, §23, §24 (fase 6), §25 y §26.
+Fuente de requisitos: `docs/spec/init.md` §21, §22, §23, §24 (fase 6), §25 y §26.
 
 ## Contexto
 

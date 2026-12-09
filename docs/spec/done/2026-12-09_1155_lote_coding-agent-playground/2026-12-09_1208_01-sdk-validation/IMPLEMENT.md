@@ -1,15 +1,15 @@
-# Instrucciones de implementación — Validación end-to-end, smoke test con el SDK real, README y entrega final
+# Instrucciones de implementación — Validación del Claude Agent SDK desde terminal
 
 ## Recomendación de sesión
 
 Abrir una nueva sesión de Claude Code.
 
-Motivo: spec con `TASKS.md` que valida el sistema completo y exige ejecutar Docker, Playwright y, opcionalmente, el proveedor real. Debe implementarse con las specs 01-06 terminadas; leer sus HANDOFF.md y `FINDINGS.md` antes de escribir el README. Liberar los puertos 8000, 8080 y 8101-8105 antes de ejecutar los e2e.
+Motivo: riesgo alto, depende de documentación externa que hay que consultar con contexto limpio y de ejecuciones reales contra el proveedor de inferencia. Si la sesión no tiene credenciales de Bedrock o `ANTHROPIC_API_KEY`, la spec igualmente se completa dejando el script listo y FINDINGS.md marcado como no ejecutado.
 
 ## Prompt sugerido
 
 ```text
-Implementa la spec ubicada en doc/spec/2026-12-09_1155_lote_coding-agent-playground/2026-12-09_1225_07-validation-docs/SPEC.md.
+Implementa la spec ubicada en docs/spec/2026-12-09_1155_lote_coding-agent-playground/2026-12-09_1208_01-sdk-validation/SPEC.md.
 
 Lee SPEC.md completo antes de modificar código. Si existe TASKS.md en la
 misma carpeta, sigue el orden de dependencias indicado ahí.

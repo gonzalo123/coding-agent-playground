@@ -1,15 +1,15 @@
-# Instrucciones de implementación — Sandbox Worker: imagen Docker y API de control con sesión del SDK
+# Instrucciones de implementación — Aplicación de demostración Task Tracker
 
 ## Recomendación de sesión
 
 Abrir una nueva sesión de Claude Code.
 
-Motivo: spec de riesgo alto con `TASKS.md`, varias capas (worker, SDK, Git, procesos, imagen Docker) y decisiones de seguridad; necesita Docker y, para la validación final, credenciales del proveedor. Leer primero `sandbox/sdk_validation/FINDINGS.md` de la spec 01.
+Motivo: la spec es de bajo riesgo y acotada, pero forma parte de un lote que se implementa con `/implement-lote` (un subagente por spec), y una sesión limpia evita arrastrar el contexto de la planificación.
 
 ## Prompt sugerido
 
 ```text
-Implementa la spec ubicada en doc/spec/2026-12-09_1155_lote_coding-agent-playground/2026-12-09_1211_03-sandbox-worker/SPEC.md.
+Implementa la spec ubicada en docs/spec/2026-12-09_1155_lote_coding-agent-playground/2026-12-09_1209_02-demo-task-tracker/SPEC.md.
 
 Lee SPEC.md completo antes de modificar código. Si existe TASKS.md en la
 misma carpeta, sigue el orden de dependencias indicado ahí.

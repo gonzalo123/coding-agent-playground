@@ -12,7 +12,7 @@ parallelizable: true
 
 Crear la aplicación `examples/task-tracker/` (FastAPI + React/TypeScript/Tailwind/Vite) sobre la que trabajará el agente en cada workspace, junto con su `.workspace.yaml`. Debe funcionar de forma independiente del Playground y estar preparada para servirse en un iframe a través del gateway de preview.
 
-Fuente de requisitos: `doc/spec/init.md` §7, §8, §13 (parte de Vite) y §15 (commit base).
+Fuente de requisitos: `docs/spec/init.md` §7, §8, §13 (parte de Vite) y §15 (commit base).
 
 ## Contexto
 
@@ -35,7 +35,7 @@ Fuente de requisitos: `doc/spec/init.md` §7, §8, §13 (parte de Vite) y §15 (
 - Tests de frontend (la comprobación del frontend es `pnpm build`).
 - El validador de `.workspace.yaml` en tiempo de ejecución: lo implementa el worker (spec 03). Aquí solo se define el esquema y se comprueba el fichero con un test.
 - Crear un `.git` dentro de `examples/task-tracker/`.
-- Tocar `back/`, `front/` y `doc/spec/init.md`.
+- Tocar `back/`, `front/` y `docs/spec/init.md`.
 
 ## Requisitos
 

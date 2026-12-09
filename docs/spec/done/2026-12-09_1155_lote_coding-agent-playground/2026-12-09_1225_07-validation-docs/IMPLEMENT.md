@@ -1,15 +1,15 @@
-# Instrucciones de implementación — Interfaz del Playground (React + Tailwind)
+# Instrucciones de implementación — Validación end-to-end, smoke test con el SDK real, README y entrega final
 
 ## Recomendación de sesión
 
 Abrir una nueva sesión de Claude Code.
 
-Motivo: spec con `TASKS.md`, varias piezas (hooks, reducer, componentes, nginx, compose) y verificación en navegador contra el stack de la spec 04. Requiere Docker y la spec 04 implementada. Si se implementa también la spec 06, hacerlo después y conservar los cambios compartidos en `compose.yaml`, `.env.example` y `playground/README.md`.
+Motivo: spec con `TASKS.md` que valida el sistema completo y exige ejecutar Docker, Playwright y, opcionalmente, el proveedor real. Debe implementarse con las specs 01-06 terminadas; leer sus HANDOFF.md y `FINDINGS.md` antes de escribir el README. Liberar los puertos 8000, 8080 y 8101-8105 antes de ejecutar los e2e.
 
 ## Prompt sugerido
 
 ```text
-Implementa la spec ubicada en doc/spec/2026-12-09_1155_lote_coding-agent-playground/2026-12-09_1218_05-playground-ui/SPEC.md.
+Implementa la spec ubicada en docs/spec/2026-12-09_1155_lote_coding-agent-playground/2026-12-09_1225_07-validation-docs/SPEC.md.
 
 Lee SPEC.md completo antes de modificar código. Si existe TASKS.md en la
 misma carpeta, sigue el orden de dependencias indicado ahí.

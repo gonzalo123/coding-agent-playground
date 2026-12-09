@@ -12,7 +12,7 @@ parallelizable: false
 
 Construir el backend del Playground (FastAPI): gestor de workspaces que crea y destruye un contenedor sandbox por workspace con la Docker Engine API, API REST `/api` que hace de intermediario con el worker de cada sandbox (incluido el relay de SSE), y un gateway nginx que publica la preview de cada workspace en un puerto propio (8101-8105) con soporte de WebSocket para HMR. Incluye `compose.yaml` para arrancar todo con `docker compose up --build`, la eliminación de los directorios vacíos `back/` y `front/`, y la validación del aislamiento entre dos workspaces. Sin UI (spec 05) y sin modo Swarm (spec 06).
 
-Fuente de requisitos: `doc/spec/init.md` §5.1, §6, §11, §12, §13, §17, §18, §20 y §24 (fase 4).
+Fuente de requisitos: `docs/spec/init.md` §5.1, §6, §11, §12, §13, §17, §18, §20 y §24 (fase 4).
 
 ## Contexto
 
@@ -38,7 +38,7 @@ Fuente de requisitos: `doc/spec/init.md` §5.1, §6, §11, §12, §13, §17, §1
 - Autenticación, usuarios reales, persistencia de workspaces tras reiniciar el backend (los huérfanos se eliminan al arrancar).
 - Una API genérica para elegir imagen, volúmenes, redes o comandos Docker: la imagen, los límites y la configuración son fijos y vienen del entorno del gestor.
 - Restringir la red de salida del sandbox (necesita Internet para inferencia e instalación de dependencias); no se afirma que esté restringida.
-- Modificar `sandbox/`, `examples/` ni `doc/spec/init.md`.
+- Modificar `sandbox/`, `examples/` ni `docs/spec/init.md`.
 - Crear `playground/frontend/` (lo crea la spec 05).
 
 ## Requisitos

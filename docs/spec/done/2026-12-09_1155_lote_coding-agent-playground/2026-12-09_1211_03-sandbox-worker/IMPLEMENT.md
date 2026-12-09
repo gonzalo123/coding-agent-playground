@@ -1,15 +1,15 @@
-# Instrucciones de implementación — Workspace Manager, API del Playground, gateway de preview y compose
+# Instrucciones de implementación — Sandbox Worker: imagen Docker y API de control con sesión del SDK
 
 ## Recomendación de sesión
 
 Abrir una nueva sesión de Claude Code.
 
-Motivo: spec de riesgo alto con `TASKS.md`, que afecta a despliegue y aislamiento (acceso al socket Docker, redes, límites de contenedores) y elimina directorios. Requiere Docker en la máquina para los criterios 3-14. Antes de empezar, comprobar que la spec 03 está implementada (`sandbox:dev` se construye) y que existe el workspace uv de la raíz (spec 01) al que se añade el miembro `playground/backend`.
+Motivo: spec de riesgo alto con `TASKS.md`, varias capas (worker, SDK, Git, procesos, imagen Docker) y decisiones de seguridad; necesita Docker y, para la validación final, credenciales del proveedor. Leer primero `sandbox/sdk_validation/FINDINGS.md` de la spec 01.
 
 ## Prompt sugerido
 
 ```text
-Implementa la spec ubicada en doc/spec/2026-12-09_1155_lote_coding-agent-playground/2026-12-09_1213_04-workspace-manager/SPEC.md.
+Implementa la spec ubicada en docs/spec/2026-12-09_1155_lote_coding-agent-playground/2026-12-09_1211_03-sandbox-worker/SPEC.md.
 
 Lee SPEC.md completo antes de modificar código. Si existe TASKS.md en la
 misma carpeta, sigue el orden de dependencias indicado ahí.
