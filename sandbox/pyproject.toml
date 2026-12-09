@@ -1,12 +1,24 @@
 [project]
 name = "sandbox"
 version = "0.1.0"
-description = "Sandbox worker (SDK validation script for now)"
+description = "Sandbox worker and SDK validation script"
 requires-python = ">=3.13"
-dependencies = ["claude-agent-sdk"]
+dependencies = [
+    "claude-agent-sdk",
+    "fastapi>=0.166.0",
+    "pyyaml>=6.0.4",
+    "uvicorn>=0.56.0",
+]
 
 [dependency-groups]
-dev = ["pytest"]
+dev = [
+    "httpx>=0.29.0",
+    "pytest",
+    "pytest-asyncio>=1.5.0",
+]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = ["docker: needs Docker and RUN_DOCKER_TESTS=1"]

@@ -1,6 +1,6 @@
 ---
 id: 2026-12-09_1211_03-sandbox-worker
-status: planned
+status: done
 risk: high
 depends_on: [2026-12-09_1208_01-sdk-validation, 2026-12-09_1209_02-demo-task-tracker]
 parallelizable: false
