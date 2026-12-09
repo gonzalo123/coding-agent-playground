@@ -1,7 +1,5 @@
 .git
 doc
-back
-front
 .ruff_cache
 **/.venv
 **/node_modules

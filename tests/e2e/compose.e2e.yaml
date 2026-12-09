@@ -1,0 +1,9 @@
+# Override for the e2e tests: the sandbox image is built with the scripted agent on top of
+# cap-sandbox-base:e2e. Paths are relative to the root compose.yaml.
+services:
+  sandbox-image:
+    build:
+      context: .
+      dockerfile: tests/e2e/Dockerfile.sandbox-e2e
+      args:
+        BASE_IMAGE: cap-sandbox-base:e2e

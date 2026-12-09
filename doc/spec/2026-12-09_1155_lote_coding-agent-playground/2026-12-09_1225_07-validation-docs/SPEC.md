@@ -1,6 +1,6 @@
 ---
 id: 2026-12-09_1225_07-validation-docs
-status: planned
+status: done
 risk: low
 depends_on: [2026-12-09_1218_05-playground-ui, 2026-12-09_1221_06-swarm-stack]
 parallelizable: false

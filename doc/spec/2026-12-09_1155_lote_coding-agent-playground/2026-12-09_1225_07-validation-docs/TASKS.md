@@ -3,7 +3,7 @@
 ## T1: Proyecto de pruebas y fixture del stack
 
 id: T1
-status: planned
+status: done
 depends_on: []
 files: [tests/pyproject.toml, pyproject.toml, uv.lock, tests/e2e/conftest.py, tests/e2e/.env.e2e, .gitignore]
 
@@ -14,7 +14,7 @@ Crear el miembro uv `tests/` (paquete `system-tests`, añadido a `members` de la
 ## T2: Agente falso e imagen e2e
 
 id: T2
-status: planned
+status: done
 depends_on: [T1]
 files: [tests/e2e/fake_agent/, tests/e2e/e2e_main.py, tests/e2e/Dockerfile.sandbox-e2e, tests/e2e/compose.e2e.yaml]
 
@@ -25,7 +25,7 @@ Leer `sandbox/worker/main.py` y `sandbox/tests/fakes.py`, implementar el agente 
 ## T3: Pruebas e2e y capturas
 
 id: T3
-status: planned
+status: done
 depends_on: [T2]
 files: [tests/e2e/test_workspace_flow.py, tests/e2e/test_grilling.py, tests/e2e/test_isolation_cancel.py, tests/e2e/test_screenshots.py, docs/images/]
 
@@ -36,7 +36,7 @@ Escribir las pruebas 1-9 de "Pruebas Playwright" y las capturas, con la fixture 
 ## T4: Smoke test con Claude real
 
 id: T4
-status: planned
+status: done
 depends_on: [T1]
 files: [tests/smoke/test_real_sdk.py]
 
@@ -47,7 +47,7 @@ Escribir el test opt-in de "Smoke test con Claude real" con lectura SSE por `url
 ## T5: README y licencia
 
 id: T5
-status: planned
+status: done
 depends_on: [T3, T4]
 files: [README.md, LICENSE]
 
@@ -58,7 +58,7 @@ Leer los HANDOFF.md y FINDINGS.md de las specs anteriores y verificar cada afirm
 ## T6: Validación global
 
 id: T6
-status: planned
+status: done
 depends_on: [T5]
 files: []
 
@@ -69,7 +69,7 @@ Ejecutar todas las suites de las specs 01-07 y la prueba desde cero de "Validaci
 ## T7: Limpieza, informe final y cierre
 
 id: T7
-status: planned
+status: done
 depends_on: [T6]
 files: [README.md]
 
