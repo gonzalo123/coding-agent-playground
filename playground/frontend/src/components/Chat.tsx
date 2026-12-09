@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ApiError, cancelRun, sendPrompt, type Workspace } from "../api";
 import { type EventState, truncate } from "../events";
+import Markdown from "./Markdown";
 import QuestionForm from "./QuestionForm";
 
 interface Props {
@@ -72,8 +73,8 @@ export default function Chat({ workspace, events, reconnecting, onError }: Props
               );
             case "assistant":
               return (
-                <div key={i} className="whitespace-pre-wrap">
-                  {it.text}
+                <div key={i} className="break-words">
+                  <Markdown text={it.text} />
                 </div>
               );
             case "tool": {
