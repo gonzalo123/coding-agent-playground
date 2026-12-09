@@ -1,10 +1,10 @@
-# Building a Human-in-the-Loop Coding Agent with the Claude Agent SDK and Amazon Bedrock
+# Embedding Claude Code in Your Own Web Application with the Claude Agent SDK
 
-When I ask a coding agent to add a checkbox, who decides whether it starts checked?
+What if I could ask Claude Code for a change and try it out in the same browser tab?
 
-My task tracker has three tasks, one of them finished. When I open it to plan my morning, I want to see the two I still have to do. Ten minutes later, sharing my screen at stand-up, I want the third one back so I can show what I finished yesterday. “Let me hide completed tasks” covers both uses. It leaves the agent to guess which view I want first.
+I built a web playground with a chat on the left and a running application on the right. When I open a workspace, Docker starts a copy of a small task tracker. I can ask Claude to change it in the chat. The Claude Agent SDK for Python runs inside that workspace, uses Amazon Bedrock for inference and gives Claude tools to edit the source files and run the build. The preview updates as the files change. I can click around in the result, then switch to **Git Diff** to see what I’d be committing.
 
-I wanted a coding agent that could bring that question back to me while it had the code open. I built a playground around the Claude Agent SDK for Python, with Amazon Bedrock for inference and a Docker container for each workspace. The agent gets a working copy of the application, a shell and a running dev server. I can answer its question, try the change and review the diff in the same browser tab.
+For the demo I picked a checkbox. My tracker has three tasks, one of them finished. When I plan my morning, I want to see the two I still have to do. Ten minutes later, sharing my screen at stand-up, I want the third one back. So when I ask Claude to add a “Show completed” checkbox, who decides whether it starts checked?
 
 Here’s the prompt I used for the demo.
 
@@ -86,4 +86,6 @@ The diff explains the counter. React still calculates `completed` from all the t
 
 I use this as a local, single-user experiment. Each workspace has its own files, processes and resource limits. The manager has access to the Docker socket, the playground API has no user authentication, and the agent’s shell can read the provider credentials available to the worker. On Docker Desktop a workspace can also reach services published on the host. A shared deployment would need per-user access control, stronger isolation and a way to invoke the model without handing its credentials to the code being edited. [Setup and engineering notes](docs/engineering-notes.md)
 
-Try the same prompt in a fresh workspace and choose **Visible by default**. This time the tracker should open with all three tasks, ready for stand-up. Uncheck the box and watch the list drop to two while **Completed** stays at **1**. Then open the diff and see where your answer ended up in the React component.
+Where would I use this beyond a task tracker? The next time a colleague sends me a screenshot of our orders page with a column circled and asks, “Could we group these by customer?” I’d like to open a working copy, put that question in the chat and try the result together. They might click the first group and say, “Yes, like that. Can we put the newest order first?”
+
+That second request is why I wanted the preview beside the chat. We’d both be looking at the same orders, they could tell me exactly what felt wrong, and I’d already have a diff to review.
