@@ -4,6 +4,8 @@ What if I could ask Claude Code for a change and try it out in the same browser 
 
 I built a web playground with a chat on the left and a running application on the right. When I open a workspace, Docker starts a copy of a small task tracker. I can ask Claude to change it in the chat. The Claude Agent SDK for Python runs inside that workspace, uses Amazon Bedrock for inference and gives Claude tools to edit the source files and run the build. The preview updates as the files change. I can click around in the result, then switch to **Git Diff** to see what I’d be committing.
 
+![Gonzalo reviews a Git diff while a tiny Claude Code agent works inside a Docker container.](docs/images/claude-code-workshop.png)
+
 For the demo I picked a checkbox. My tracker has three tasks, one of them finished. When I plan my morning, I want to see the two I still have to do. Ten minutes later, sharing my screen at stand-up, I want the third one back. So when I ask Claude to add a “Show completed” checkbox, who decides whether it starts checked?
 
 Here’s the prompt I used for the demo.
